@@ -14,6 +14,7 @@ import androidx.credentials.GetCredentialRequest
 import androidx.credentials.GetCredentialResponse
 import androidx.credentials.GetDigitalCredentialOption
 import androidx.credentials.exceptions.GetCredentialException
+import androidx.lifecycle.lifecycleScope
 import com.google.android.gms.common.api.CommonStatusCodes
 import com.google.android.gms.tasks.Task
 import com.google.android.gms.wallet.PaymentData
@@ -25,6 +26,7 @@ import com.google.android.gms.wallet.contract.ApiTaskResult
 import com.google.android.gms.wallet.contract.TaskResultContracts.GetPaymentDataResult
 import java.text.NumberFormat
 import java.util.Locale
+import kotlinx.coroutines.launch
 import org.json.JSONException
 import org.json.JSONObject
 
@@ -113,12 +115,36 @@ class MainActivity : ComponentActivity() {
 
   fun dispatchPaymentTask(paymentRequestJson: JSONObject?) {
     Log.i("Harry", "Dispatching Payment for JSON: "+paymentRequestJson)
-    val request =
+    val paymentRequest =
       PaymentDataRequest.fromJson(paymentRequestJson.toString())
 
     //TODO: This can be done remotely
-    var paymentTask: Task<PaymentData> = paymentsClient.loadPaymentData(request)
-    paymentTask.addOnCompleteListener ( paymentDataLauncher::launch)
+    // var paymentTask: Task<PaymentData> = paymentsClient.loadPaymentData(paymentRequest)
+    // paymentTask.addOnCompleteListener ( paymentDataLauncher::launch)
+
+    // ======= Sending a remote request =======
+    val getDigitalCredentialOption = GetDigitalCredentialOption(paymentRequestJson.toString())
+    val request = GetCredentialRequest(listOf(getDigitalCredentialOption))
+    val credentialManager = CredentialManager.create(this)
+
+    lifecycleScope.launch {
+      try {
+        val result: GetCredentialResponse = credentialManager.getCredential(
+          context = this@MainActivity,
+          request = request
+        )
+        // Handle successful result
+        Log.i("Harry", "Credential success: $result")
+        Log.i("Harry", "Credential success: ${result.credential.type}")
+        Log.i("Harry", "Credential success: ${result.credential.data}")
+        // In a real app, you would send the credential data to your backend
+      } catch (e: GetCredentialException) {
+        // Handle error
+        Log.e("Harry", "Credential error", e)
+      } catch (e: Exception) {
+        Log.e("Harry", "Unexpected error", e)
+      }
+    }
   }
 
   fun getJsonPayload(priceLabel: String?): JSONObject? {
