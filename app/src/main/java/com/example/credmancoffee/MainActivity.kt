@@ -116,20 +116,10 @@ class MainActivity : ComponentActivity() {
     val request =
       PaymentDataRequest.fromJson(paymentRequestJson.toString())
 
+    //TODO: This can be done remotely
     var paymentTask: Task<PaymentData> = paymentsClient.loadPaymentData(request)
     paymentTask.addOnCompleteListener ( paymentDataLauncher::launch)
   }
-
-  // fun dispatchPaymentTask(priceLabel: String?): Task<PaymentData?>? {
-  //   val paymentDataRequestJson = PaymentsUtil.getPaymentDataRequest(priceLabel)
-  //   if (paymentDataRequestJson == null) {
-  //     return null
-  //   }
-  //
-  //   val request =
-  //     PaymentDataRequest.fromJson(paymentDataRequestJson.toString())
-  //   return paymentsClient.loadPaymentData(request)
-  // }
 
   fun getJsonPayload(priceLabel: String?): JSONObject? {
     val paymentDataRequestJson = PaymentsUtil.getPaymentDataRequest(priceLabel)
